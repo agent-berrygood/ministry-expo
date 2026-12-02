@@ -67,22 +67,14 @@ export const SURFACE = {
 };
 
 export const LIGHT = {
-  /** 구운 빛 지도 밝기 배수 (PRD 7.4) */
-  bakedExposure: 0.85,
-  /** 구운 화면에서 굽지 않은 것(간판·깃발)과 바깥 바닥의 밝기 */
-  unbakedBrightness: 0.95,
-  unbakedGround: 0.86,
   exposure: 1.0,
   environment: 0.45,
   hemisphere: 1.15,
   sun: 2.5,
 };
 
-/**
- * 빛 굽기 (PRD 7.4). ground는 바닥 빛 지도가 덮는 박람회장 영역(m).
- * 평평한 것은 위에서 내려다본 좌표 u=(x-x0)/(x1-x0), v=(z1-z)/(z1-z0)로 이 영역에 매핑된다(Blender 쪽도 같은 식).
- */
-export const BAKE = {
+/** 박람회장 바닥판 영역(m) */
+export const VENUE = {
   ground: { x0: -50, x1: 60, z0: -95, z1: 12 },
 };
 

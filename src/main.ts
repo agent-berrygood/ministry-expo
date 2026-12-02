@@ -1,6 +1,8 @@
 import "./styles/tokens.css";
 import "./styles/app.css";
 import { ExpoIndex, loadExpoData } from "./data/load";
+import { applyRemote } from "./data/remote";
+import { fetchContent, firebaseReady } from "./firebase/client";
 import { events, type Route } from "./events";
 import { NavController } from "./nav/controller";
 import { NavGraph } from "./nav/graph";
@@ -23,13 +25,24 @@ function hasWebGL(): boolean {
   }
 }
 
+/** 관리자 내용(Firestore)을 기다리는 최대 시간 */
+const REMOTE_WAIT_MS = 3000;
+
 async function main(): Promise<void> {
   const stage = document.getElementById("stage")!;
   const ui = document.getElementById("ui")!;
   const loading = h("div", { class: "loading" }, "박람회장을 준비하고 있어요…");
   document.body.append(loading);
 
-  const index = new ExpoIndex(await loadExpoData());
+  const data = await loadExpoData();
+  // 관리자 페이지 내용(PRD 4.11). 늦으면 기다리지 않고 저장소 내용으로 시작한다 (글은 도착하는 대로 패널에 반영된다)
+  if (firebaseReady) {
+    const remote = fetchContent()
+      .then((r) => applyRemote(data, r))
+      .catch((err: unknown) => console.warn("관리자 내용을 불러오지 못해 저장소 내용으로 보여 줍니다", err));
+    await Promise.race([remote, new Promise((r) => setTimeout(r, REMOTE_WAIT_MS))]);
+  }
+  const index = new ExpoIndex(data);
   const webgl = hasWebGL();
 
   const list = new ListView(ui, index, webgl);
@@ -114,17 +127,12 @@ async function main(): Promise<void> {
     const step = (seconds = 1) => {
       for (let t = 0; t < seconds; t += 1 / 30) world.frame(1 / 30);
     };
-    // 굽기용 장면 내보내기: 주소에 ?nobake를 붙여 연 뒤 콘솔에서 await __expo.exportBake()
-    const exportBake = () => import("./dev/bakeExport").then((m) => m.exportBakeScene(world.scene));
-    // 실사 시안용 장면 내보내기: await __expo.exportRender()
-    const exportRender = () => import("./dev/renderExport").then((m) => m.exportRenderScene(world.scene));
-    Object.assign(window, { __expo: { world, nav, graph, step, exportBake, exportRender } });
+    Object.assign(window, { __expo: { world, nav, graph, step } });
   }
 
   startRouter();
   apply(currentRoute(), true);
   world.start();
-  await world.ready;
   setTimeout(() => loading.classList.add("is-done"), 60);
 }
 

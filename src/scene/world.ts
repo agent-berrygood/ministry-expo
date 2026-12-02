@@ -1,12 +1,11 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { BAKE, BOOTH, CAMERA, COLORS, LIGHT, QUALITY } from "../config";
+import { VENUE, BOOTH, CAMERA, COLORS, LIGHT, QUALITY } from "../config";
 import type { ExpoIndex } from "../data/load";
 import { createBooth, type BoothObject } from "./boothFactory";
 import { FigureLayer } from "./figures";
-import { applyLightmaps } from "./lightmap";
 import { ShadowBlobs, addBalloons, addOverhead, addPeople, addPlazaFurniture, streetsOf } from "./decor";
-import { MeshBuilder, deg, markBake, texturedPlane, vertexColorMaterial } from "./geometry";
+import { MeshBuilder, deg, texturedPlane, vertexColorMaterial } from "./geometry";
 import { floorTileTexture, signTexture, skyTexture, tint } from "./textures";
 
 export type TickFn = (dt: number) => void;
@@ -19,8 +18,6 @@ export class World {
   readonly boothPickables: THREE.Object3D[] = [];
   readonly ground: THREE.Mesh;
   readonly figures: FigureLayer;
-  /** 구운 빛 지도를 다 입혔을 때 끝난다. true면 구운 화면, false면 실시간 조명 화면 */
-  readonly ready: Promise<boolean>;
   private ticks: TickFn[] = [];
   private clock = new THREE.Clock();
   private hovered: string | null = null;
@@ -65,15 +62,6 @@ export class World {
     addOverhead(this.scene, nodes);
     addPeople(this.scene, index, this.blobs);
     this.blobs.build(this.scene);
-    this.ready = applyLightmaps(this.scene, this.booths, this.lowPower)
-      .catch((err) => {
-        console.warn("빛 지도를 불러오지 못해 실시간 조명으로 그립니다.", err);
-        return false;
-      })
-      .then((ok) => {
-        this.invalidate();
-        return ok;
-      });
 
     window.addEventListener("resize", () => this.resize());
     this.resize();
@@ -159,13 +147,13 @@ export class World {
     this.scene.add(ground);
 
     // 박람회장 영역 바닥판: 바닥 빛 지도를 입히는 곳. 바깥 바닥과 타일 무늬가 이어지도록 UV를 같은 식으로 계산한다
-    const { x0, x1, z0, z1 } = BAKE.ground;
+    const { x0, x1, z0, z1 } = VENUE.ground;
     const venueGeo = new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, 0.003, (z0 + z1) / 2);
     const pos = venueGeo.getAttribute("position");
     const uv = venueGeo.getAttribute("uv");
     for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) + 130) / 260, (90 - pos.getZ(i)) / 260);
     const venue = new THREE.Mesh(venueGeo, ground.material);
-    this.scene.add(markBake(venue, "flat", "ground-venue"));
+    this.scene.add(venue);
     return ground;
   }
 
@@ -198,8 +186,8 @@ export class World {
         this.blobs.add(x, z, 1.8, 1.8);
       }
     }
-    this.scene.add(markBake(b.build(vertexColorMaterial()), "flat", "streets-carpet"));
-    this.scene.add(markBake(plants.build(vertexColorMaterial()), "atlas", "streets-planters"));
+    this.scene.add(b.build(vertexColorMaterial()));
+    this.scene.add(plants.build(vertexColorMaterial()));
   }
 
   private addZoneFloorsAndBanners(): void {
@@ -226,7 +214,7 @@ export class World {
       const bx = east ? minX - 0.6 : maxX + 0.6;
       this.addBanner(zone.name, zone.color, bx, entry.z, east ? deg(-90) : deg(90));
     }
-    this.scene.add(markBake(floors.build(vertexColorMaterial()), "flat", "zone-floors"));
+    this.scene.add(floors.build(vertexColorMaterial()));
   }
 
   /** 기둥 두 개 + 양면 현수막. rotY는 현수막 앞면이 보는 방향 */
@@ -238,7 +226,7 @@ export class World {
       b.sphere(0.13, s * 2.7, 4.45, 0, color);
     }
     b.box(5.6, 0.08, 0.08, 0, 4.36, 0, 0x4b4038);
-    g.add(markBake(b.build(vertexColorMaterial()), "atlas", `banner-${text}`));
+    g.add(b.build(vertexColorMaterial()));
     const tex = signTexture(text, color, { aspect: 5.2 / 0.95, sub });
     for (const side of [0, Math.PI]) {
       const p = texturedPlane(tex, 5.2, 0.95);
@@ -256,7 +244,7 @@ export class World {
     if (!node) return;
     const b = new MeshBuilder().use("stone");
     b.box(20, 0.016, 13, node.x, 0.008, node.z - 5.2, 0xf6dcb8);
-    this.scene.add(markBake(b.build(vertexColorMaterial()), "flat", "madang-floor"));
+    this.scene.add(b.build(vertexColorMaterial()));
     // 대로(동쪽)에서 들어올 때 보이도록 마당 동쪽 끝에 세운다
     this.addBanner("나눔마당", "#c2410c", node.x + 9.5, node.z, deg(90), "기쁨나눔부 · 따뜻한한끼봉사부");
   }
@@ -272,13 +260,13 @@ export class World {
       b.box(0.015, 1.6, 0.015, s * 4.3, 2.6, 0.1, 0x9a8f80);
     }
     b.rbox(8.6, 1.4, 0.8, 0, 4.4, 0, 0xfffaf2, 0.18);
-    const body = markBake(b.build(vertexColorMaterial()), "atlas", "gate-body");
+    const body = b.build(vertexColorMaterial());
     g.add(body);
     // 환영 카펫 (평평)
     const carpet = new MeshBuilder().use("fabric");
     carpet.box(3.4, 0.03, 9, 0, 0.03, 4.6, 0xb4472e);
     carpet.box(3.0, 0.035, 8.6, 0, 0.032, 4.6, 0xd2603f);
-    g.add(markBake(carpet.build(vertexColorMaterial()), "flat", "gate-carpet"));
+    g.add(carpet.build(vertexColorMaterial()));
     const front = texturedPlane(signTexture("사역박람회", "#7c3aed", { aspect: 7.8 / 1.1, sub: "여기서 시작해요" }), 7.8, 1.1);
     front.position.set(0, 4.4, 0.41);
     const back = texturedPlane(signTexture("사역박람회", "#7c3aed", { aspect: 7.8 / 1.1, sub: "함께해 주셔서 고마워요" }), 7.8, 1.1);
@@ -301,7 +289,7 @@ export class World {
       const a = (i / 12) * Math.PI * 2;
       b.box(0.12, 0.04, 6.2, node.x + Math.sin(a) * 3.3, 0.028, node.z + Math.cos(a) * 3.3, 0xe3cfae, a);
     }
-    this.scene.add(markBake(b.build(vertexColorMaterial()), "flat", "plaza-disc"));
+    this.scene.add(b.build(vertexColorMaterial()));
     addPlazaFurniture(this.scene, node.x, node.z, this.blobs);
   }
 

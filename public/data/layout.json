@@ -80,43 +80,23 @@
       "z": -43.5,
       "rotY": 180
     },
-    "preschool": {
-      "x": 12,
-      "z": -52.5,
-      "rotY": 0
-    },
-    "children": {
-      "x": 12,
-      "z": -43.5,
-      "rotY": 180
-    },
-    "infant": {
-      "x": 17,
-      "z": -52.5,
-      "rotY": 0
-    },
     "primary": {
-      "x": 17,
+      "x": 12,
       "z": -43.5,
       "rotY": 180
-    },
-    "kindergarten": {
-      "x": 22,
-      "z": -52.5,
-      "rotY": 0
     },
     "junior": {
-      "x": 22,
+      "x": 17,
       "z": -43.5,
       "rotY": 180
     },
     "middle": {
-      "x": 27,
+      "x": 22,
       "z": -52.5,
       "rotY": 0
     },
     "high": {
-      "x": 27,
+      "x": 22,
       "z": -43.5,
       "rotY": 180
     },
@@ -163,6 +143,16 @@
     "overseas-2": {
       "x": 17,
       "z": -76.5,
+      "rotY": 0
+    },
+    "preschool-1": {
+      "x": 12,
+      "z": -52.5,
+      "rotY": 0
+    },
+    "preschool-2": {
+      "x": 17,
+      "z": -52.5,
       "rotY": 0
     }
   },
@@ -470,33 +460,33 @@
       "z": -48,
       "yaw": 90,
       "links": [
-        "n-booth-preschool",
-        "n-booth-children",
+        "n-booth-preschool-1",
+        "n-booth-primary",
         "n-plaza-center",
         "n-edu1-a2"
       ]
     },
     {
-      "id": "n-booth-preschool",
+      "id": "n-booth-preschool-1",
       "x": 12,
       "z": -46.6,
       "yaw": 0,
       "links": [
         "n-edu1-a1",
-        "n-booth-infant"
+        "n-booth-preschool-2"
       ],
-      "booth": "preschool"
+      "booth": "preschool-1"
     },
     {
-      "id": "n-booth-children",
+      "id": "n-booth-primary",
       "x": 12,
       "z": -49.4,
       "yaw": 180,
       "links": [
         "n-edu1-a1",
-        "n-booth-primary"
+        "n-booth-junior"
       ],
-      "booth": "children"
+      "booth": "primary"
     },
     {
       "id": "n-edu1-a2",
@@ -504,35 +494,35 @@
       "z": -48,
       "yaw": 90,
       "links": [
-        "n-booth-infant",
-        "n-booth-primary",
+        "n-booth-preschool-2",
+        "n-booth-junior",
         "n-edu1-a1",
         "n-edu1-a3"
       ]
     },
     {
-      "id": "n-booth-infant",
+      "id": "n-booth-preschool-2",
       "x": 17,
       "z": -46.6,
       "yaw": 0,
       "links": [
         "n-edu1-a2",
-        "n-booth-preschool",
-        "n-booth-kindergarten"
+        "n-booth-preschool-1",
+        "n-booth-middle"
       ],
-      "booth": "infant"
+      "booth": "preschool-2"
     },
     {
-      "id": "n-booth-primary",
+      "id": "n-booth-junior",
       "x": 17,
       "z": -49.4,
       "yaw": 180,
       "links": [
         "n-edu1-a2",
-        "n-booth-children",
-        "n-booth-junior"
+        "n-booth-primary",
+        "n-booth-high"
       ],
-      "booth": "primary"
+      "booth": "junior"
     },
     {
       "id": "n-edu1-a3",
@@ -540,65 +530,29 @@
       "z": -48,
       "yaw": 90,
       "links": [
-        "n-booth-kindergarten",
-        "n-booth-junior",
-        "n-edu1-a2",
-        "n-edu1-a4"
-      ]
-    },
-    {
-      "id": "n-booth-kindergarten",
-      "x": 22,
-      "z": -46.6,
-      "yaw": 0,
-      "links": [
-        "n-edu1-a3",
-        "n-booth-infant",
-        "n-booth-middle"
-      ],
-      "booth": "kindergarten"
-    },
-    {
-      "id": "n-booth-junior",
-      "x": 22,
-      "z": -49.4,
-      "yaw": 180,
-      "links": [
-        "n-edu1-a3",
-        "n-booth-primary",
-        "n-booth-high"
-      ],
-      "booth": "junior"
-    },
-    {
-      "id": "n-edu1-a4",
-      "x": 27,
-      "z": -48,
-      "yaw": 90,
-      "links": [
         "n-booth-middle",
         "n-booth-high",
-        "n-edu1-a3"
+        "n-edu1-a2"
       ]
     },
     {
       "id": "n-booth-middle",
-      "x": 27,
+      "x": 22,
       "z": -46.6,
       "yaw": 0,
       "links": [
-        "n-edu1-a4",
-        "n-booth-kindergarten"
+        "n-edu1-a3",
+        "n-booth-preschool-2"
       ],
       "booth": "middle"
     },
     {
       "id": "n-booth-high",
-      "x": 27,
+      "x": 22,
       "z": -49.4,
       "yaw": 180,
       "links": [
-        "n-edu1-a4",
+        "n-edu1-a3",
         "n-booth-junior"
       ],
       "booth": "high"
@@ -830,12 +784,6 @@
         "z": -74.75
       },
       {
-        "id": "edu1-desk",
-        "desk": "edu1",
-        "x": 7.3,
-        "z": -50.75
-      },
-      {
         "id": "edu2-desk",
         "desk": "edu2",
         "x": 13.3,
@@ -858,20 +806,14 @@
         "offset": -1.3
       },
       {
-        "id": "preschool",
-        "booth": "preschool",
+        "id": "preschool-1",
+        "booth": "preschool-1",
         "offset": -1.25,
         "front": true
       },
       {
-        "id": "kindergarten",
-        "booth": "kindergarten",
-        "offset": -1.25,
-        "front": true
-      },
-      {
-        "id": "children",
-        "booth": "children",
+        "id": "preschool-2",
+        "booth": "preschool-2",
         "offset": -1.25,
         "front": true
       },
@@ -890,6 +832,12 @@
       {
         "id": "middle",
         "booth": "middle",
+        "offset": -1.25,
+        "front": true
+      },
+      {
+        "id": "high",
+        "booth": "high",
         "offset": -1.25,
         "front": true
       },

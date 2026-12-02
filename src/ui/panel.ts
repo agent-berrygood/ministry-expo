@@ -1,4 +1,6 @@
 import type { ExpoIndex } from "../data/load";
+import { setImage } from "../data/images";
+import { figureUrl } from "../data/remote";
 import type { Booth } from "../data/types";
 import { events } from "../events";
 import { navigate } from "../router";
@@ -49,6 +51,14 @@ export class BoothPanel {
 
     const facts: [string, string][] = [];
     if (b.schedule) facts.push(["모임", b.schedule]);
+    const clergy = this.index.clergyOfBooth(b.id);
+    const people: HTMLElement[] = [];
+    if (b.leaderName || b.leaderPhoto) {
+      const img = h("img", { alt: "" });
+      if (b.leaderPhoto) setImage(img, b.leaderPhoto, { thumb: true });
+      people.push(this.person(b.leaderPhoto ? img : null, "부장", b.leaderName ?? ""));
+    }
+    for (const c of clergy) people.push(this.person(h("img", { alt: "", src: figureUrl(c) }), "담당 교역자", c.caption));
 
     return [
       h("div", { class: "panel-handle" }),
@@ -67,10 +77,12 @@ export class BoothPanel {
       h(
         "div",
         { class: "panel-body" },
+        b.photos?.length ? this.gallery(b.photos) : null,
         b.tagline ? h("p", { class: "panel-tagline" }, b.tagline) : null,
-        b.description ? h("p", {}, b.description) : null,
+        b.description ? h("p", { class: "panel-desc" }, b.description) : null,
         hasIntro ? null : h("p", { class: "panel-placeholder" }, "부서 소개를 준비하고 있어요. 곧 사진과 함께 채워질 예정이에요."),
         facts.length ? h("dl", {}, ...facts.flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, v)])) : null,
+        people.length ? h("div", { class: "people" }, ...people) : null,
         parent ? h("p", { class: "panel-section-title" }, "함께하는 부서") : null,
         parent ? h("div", { class: "chips" }, this.chip(parent, `${parent.name} 소속`)) : null,
         children.length ? h("p", { class: "panel-section-title" }, "소속 부서") : null,
@@ -83,6 +95,36 @@ export class BoothPanel {
         ),
       ),
     ];
+  }
+
+  private person(img: HTMLImageElement | null, role: string, name: string): HTMLElement {
+    return h(
+      "div",
+      { class: "person" },
+      img ? h("span", { class: "person-photo" }, img) : null,
+      h("span", {}, h("small", {}, role), h("strong", {}, name)),
+    );
+  }
+
+  /** 활동 사진: 가로로 넘겨 보고, 누르면 크게 본다 */
+  private gallery(photos: string[]): HTMLElement {
+    return h(
+      "div",
+      { class: "gallery" },
+      ...photos.slice(0, 12).map((ref, i) => {
+        const img = h("img", { alt: `활동 사진 ${i + 1}` });
+        setImage(img, ref, { thumb: true, lazy: i > 1 });
+        return h("button", { class: "shot", "aria-label": `활동 사진 ${i + 1} 크게 보기`, onclick: () => this.zoom(ref) }, img);
+      }),
+    );
+  }
+
+  private zoom(ref: string): void {
+    const img = h("img", { alt: "" });
+    setImage(img, ref);
+    const box = h("div", { class: "lightbox", role: "dialog", "aria-label": "사진 크게 보기" }, img);
+    box.addEventListener("click", () => box.remove());
+    document.body.append(box);
   }
 
   private chip(b: Booth, label: string): HTMLElement {

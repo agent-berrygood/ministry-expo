@@ -32,17 +32,30 @@ export type BoothProp =
   | "pray"
   | "gift";
 
-export interface Booth {
-  id: string;
-  zone: ZoneId;
-  name: string;
-  parent: string | null;
+/** 관리자 페이지에서 고치는 부서 글 (PRD 4.11) */
+export interface BoothText {
   tagline: string;
   description: string;
   audience: string;
   schedule: string;
   video: string;
   joinUrl: string;
+}
+
+/** 관리자 페이지에서만 생기는 부서 내용. 사진은 참조 문자열 img:{id} */
+export interface BoothExtra {
+  leaderName: string;
+  leaderPhoto: string;
+  photos: string[];
+}
+
+export type BoothEditable = BoothText & BoothExtra;
+
+export interface Booth extends BoothText, Partial<BoothExtra> {
+  id: string;
+  zone: ZoneId;
+  name: string;
+  parent: string | null;
   template: BoothTemplate;
   size: BoothSize;
   prop: BoothProp;
@@ -105,6 +118,27 @@ export interface FigureManifest {
   entrance: FigureImage | null;
   /** 자리 ID → 사진 */
   clergy: Record<string, FigureImage>;
+}
+
+/** 교역자 자리(또는 "entrance") 하나의 사람. photo가 비면 저장소 사진을 쓴다 */
+export interface ClergyOverride {
+  name: string;
+  title: string;
+  photo: string;
+  hidden: boolean;
+}
+
+/** Firestore site/content 문서 (PRD 4.11) */
+export interface RemoteContent {
+  booths?: Record<string, Partial<BoothEditable>>;
+  clergy?: Record<string, Partial<ClergyOverride>>;
+}
+
+/** Firestore images/{id} 문서 */
+export interface StoredImage {
+  data: string;
+  w: number;
+  h: number;
 }
 
 export interface ExpoData {
