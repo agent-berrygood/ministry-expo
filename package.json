@@ -11,10 +11,11 @@
     "preview": "vite preview",
     "photos:init": "tsx scripts/init-photo-folders.ts",
     "figures": "tsx scripts/build-figures.ts",
-    "bake": "tsx scripts/bake/run.ts",
-    "pano": "tsx scripts/pano/run.ts"
+    "dev:emu": "firebase emulators:exec --only firestore,auth --project demo-ministry-expo \"vite --mode emulator --port 5174\"",
+    "deploy:rules": "firebase deploy --only firestore:rules"
   },
   "dependencies": {
+    "firebase": "^13.4.0",
     "three": "^0.170.0"
   },
   "devDependencies": {

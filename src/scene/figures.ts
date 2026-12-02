@@ -1,9 +1,10 @@
 import * as THREE from "three";
 import { BOOTH, COLORS, FIGURE } from "../config";
 import type { ExpoIndex } from "../data/load";
+import { figureUrl } from "../data/remote";
 import type { FigureImage } from "../data/types";
 import type { BoothObject } from "./boothFactory";
-import { MeshBuilder, markBake, texturedPlane, vertexColorMaterial } from "./geometry";
+import { MeshBuilder, texturedPlane, vertexColorMaterial } from "./geometry";
 import { signTexture, staffPlaceholderTexture, suitFigureTexture } from "./textures";
 
 // 사진 인물 (PRD 4.8~4.10): 부스 담당자 · 입구 환영 · 교역자.
@@ -19,7 +20,7 @@ const quad = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
 
 export class FigureLayer {
   readonly pickables: THREE.Object3D[] = [];
-  /** 굽기(lightmap)에 포함할 정적 소품 (입구 데스크, 광장 안내석) */
+  /** 정적 소품 (입구 데스크, 안내석·스탠드) */
   readonly props: THREE.Object3D[] = [];
   private boards: Billboard[] = [];
   private captions = new Map<string, string>();
@@ -69,7 +70,7 @@ export class FigureLayer {
         if (!obj || !booth) continue;
         const d = BOOTH[booth.size].d;
         const zPodium = d / 2 + FIGURE.podium.fromFront;
-        this.addPodium(obj, spot.offset ?? 0, zPodium, index.zoneOf(booth).color, booth.name, spot.id);
+        this.addPodium(obj, spot.offset ?? 0, zPodium, index.zoneOf(booth).color, booth.name);
         obj.group.updateMatrixWorld(true);
         const world = obj.group.localToWorld(new THREE.Vector3(spot.offset ?? 0, 0, zPodium - FIGURE.podium.behind));
         x = world.x;
@@ -85,7 +86,7 @@ export class FigureLayer {
       } else if (spot.desk) {
         const zone = index.zoneById.get(spot.desk);
         if (!zone) continue;
-        this.addZoneDesk(spot.x ?? 0, spot.z ?? 0, zone.name, zone.color, spot.id);
+        this.addZoneDesk(spot.x ?? 0, spot.z ?? 0, zone.name, zone.color);
         x = spot.x ?? 0;
         z = (spot.z ?? 0) - 0.35;
       } else {
@@ -131,7 +132,7 @@ export class FigureLayer {
     b.use("paint").rbox(0.28, 0.3, 0.28, x - 0.6, 1.21, z - 0.05, 0xfffaf2, 0.04);
     b.sphere(0.2, x - 0.6, 1.5, z - 0.05, 0xf4a3b8);
     b.sphere(0.16, x - 0.47, 1.44, z + 0.02, 0xfff1c9);
-    const desk = markBake(b.build(vertexColorMaterial()), "atlas", "welcome-desk");
+    const desk = b.build(vertexColorMaterial());
     this.scene.add(desk);
     this.props.push(desk);
     const sign = texturedPlane(signTexture("환영합니다", "#7c3aed", { aspect: 1.3 / 0.34 }), 1.3, 0.34);
@@ -140,11 +141,11 @@ export class FigureLayer {
   }
 
   /** 부스 앞 안내 스탠드 (부스 로컬 좌표, 앞면이 통로 쪽 +z). 부서 담당 교역자가 뒤에 선다 */
-  private addPodium(obj: BoothObject, x: number, z: number, color: string, name: string, id: string): void {
+  private addPodium(obj: BoothObject, x: number, z: number, color: string, name: string): void {
     const b = new MeshBuilder();
     b.use("paint").rbox(0.62, 1.0, 0.42, x, 0.5, z, color, 0.05);
     b.use("wood").rbox(0.7, 0.05, 0.5, x, 1.025, z, COLORS.wood, 0.02);
-    const podium = markBake(b.build(vertexColorMaterial()), "atlas", `${id}-podium`);
+    const podium = b.build(vertexColorMaterial());
     obj.group.add(podium);
     this.props.push(podium);
     const sign = texturedPlane(signTexture(name, color, { aspect: 0.56 / 0.2 }), 0.56, 0.2);
@@ -153,11 +154,11 @@ export class FigureLayer {
   }
 
   /** 존 안내석: 카테고리 담당 교역자가 뒤에 선다. 앞면(+z)이 통로를 본다 */
-  private addZoneDesk(x: number, z: number, name: string, color: string, id: string): void {
+  private addZoneDesk(x: number, z: number, name: string, color: string): void {
     const b = new MeshBuilder();
     b.use("paint").rbox(1.4, 1.0, 0.55, x, 0.5, z, color, 0.06);
     b.use("wood").rbox(1.52, 0.06, 0.66, x, 1.03, z, COLORS.wood, 0.02);
-    const desk = markBake(b.build(vertexColorMaterial()), "atlas", id);
+    const desk = b.build(vertexColorMaterial());
     this.scene.add(desk);
     this.props.push(desk);
     const sign = texturedPlane(signTexture(name, color, { aspect: 1.2 / 0.32 }), 1.2, 0.32);
@@ -184,7 +185,7 @@ export class FigureLayer {
     };
     if (photo) {
       mesh.scale.set(height * photo.aspect, height, 1);
-      loader.load(`${import.meta.env.BASE_URL}${photo.src}`, (tex) => {
+      loader.load(figureUrl(photo), (tex) => {
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = 4;
         setTexture(tex, photo.aspect);

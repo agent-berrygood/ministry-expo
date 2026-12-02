@@ -1,4 +1,4 @@
-import type { Booth, ExpoData, FigureManifest, Layout, Zone } from "./types";
+import type { Booth, ExpoData, FigureImage, FigureManifest, Layout, Zone } from "./types";
 
 async function getJson<T>(file: string): Promise<T> {
   const res = await fetch(`${import.meta.env.BASE_URL}data/${file}`);
@@ -33,6 +33,14 @@ export class ExpoIndex {
     const zone = this.zoneById.get(booth.zone);
     if (!zone) throw new Error(`알 수 없는 존: ${booth.zone}`);
     return zone;
+  }
+
+  /** 이 부스에 선 교역자 사진들 (부스 앞 스탠드·데스크 뒤) */
+  clergyOfBooth(boothId: string): FigureImage[] {
+    return this.data.layout.figures.clergy
+      .filter((s) => s.booth === boothId)
+      .map((s) => this.data.figures.clergy[s.id])
+      .filter((f): f is FigureImage => !!f);
   }
 
   childrenOf(boothId: string): Booth[] {

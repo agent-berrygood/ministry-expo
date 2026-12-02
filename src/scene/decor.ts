@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { BOOTH, COLORS, DECOR } from "../config";
 import type { ExpoIndex } from "../data/load";
 import type { NavNode } from "../data/types";
-import { MeshBuilder, deg, glowMaterial, markBake, vertexColorMaterial } from "./geometry";
+import { MeshBuilder, deg, glowMaterial, vertexColorMaterial } from "./geometry";
 import { blobShadowTexture } from "./textures";
 
 // 분위기 연출용 장식. 모두 정점 색으로 합쳐서 몇 개의 드로우콜로 끝낸다 (PRD 8장).
@@ -138,13 +138,9 @@ export function addOverhead(scene: THREE.Scene, nodes: NavNode[]): void {
 
   const frameMesh = frame.build(vertexColorMaterial({ roughness: 0.45, metalness: 0.65 }));
   frameMesh.castShadow = true;
-  // 깃발은 삼각형 수백 개라 빛 지도에 넣지 않는다 (구운 화면에서는 색만 칠한다)
   const flagMesh = flags.build(vertexColorMaterial({ side: THREE.DoubleSide, roughness: 0.95 }));
   const bulbMesh = bulbs.build(glowMaterial());
-  // 실사 렌더(scripts/pano)가 이름으로 골라낸다
-  flagMesh.name = "overhead-flags";
-  bulbMesh.name = "overhead-bulbs";
-  scene.add(markBake(frameMesh, "atlas", "overhead-frame"), flagMesh, bulbMesh);
+  scene.add(frameMesh, flagMesh, bulbMesh);
 }
 
 /** 사람 실루엣. 이동 지점과 화살표 자리는 피해서 세운다. */
@@ -208,7 +204,7 @@ export function addPeople(scene: THREE.Scene, index: ExpoIndex, blobs: ShadowBlo
   // 대로
   for (let z = -16; z > -76; z -= DECOR.walkerGap + 2 + rand() * DECOR.walkerGap) person((rand() < 0.5 ? -1 : 1) * (1.6 + rand() * 0.4), z, rand() * Math.PI * 2);
 
-  scene.add(markBake(b.build(vertexColorMaterial({ roughness: 0.9 })), "atlas", "people"));
+  scene.add(b.build(vertexColorMaterial({ roughness: 0.9 })));
 }
 
 /** 중앙 광장: 네 모서리 나무 화단 + 벤치 */
@@ -238,7 +234,7 @@ export function addPlazaFurniture(scene: THREE.Scene, cx: number, cz: number, bl
       b.box(0.08, 0.45, 0.4, lx, 0.22, lz, 0x4b4038, rot + Math.PI / 2);
     }
   }
-  scene.add(markBake(b.build(vertexColorMaterial()), "atlas", "plaza-furniture"));
+  scene.add(b.build(vertexColorMaterial()));
 }
 
 /** 입구 게이트 기둥에 매단 풍선 다발 */

@@ -148,27 +148,11 @@ export function vertexColorMaterial(opts: THREE.MeshStandardMaterialParameters =
   return applySurfacePatch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0, map: atlas, ...opts }));
 }
 
-/** 정점 색 × 질감 아틀라스 × 구운 빛 지도 재질 (조명 계산 없음, PRD 7.4) */
-export function bakedSurfaceMaterial(opts: THREE.MeshBasicMaterialParameters = {}): THREE.MeshBasicMaterial {
-  atlas ??= surfaceAtlasTexture();
-  return applySurfacePatch(new THREE.MeshBasicMaterial({ vertexColors: true, map: atlas, ...opts }));
-}
-
 /** 전구처럼 스스로 빛나는 재질. 밝기를 1 이상으로 올려 톤 매핑 뒤에도 환하게 보이게 한다. */
 export function glowMaterial(): THREE.MeshBasicMaterial {
   const m = new THREE.MeshBasicMaterial({ vertexColors: true });
   m.color.setScalar(QUALITY.emissiveBoost);
   return m;
-}
-
-/**
- * 빛 굽기 대상 표시 (PRD 7.4). flat은 바닥에 깔린 평평한 것(바닥 빛 지도, 위에서 내려다본 좌표로 매핑),
- * atlas는 서 있는 것(Blender가 펼친 좌표로 아틀라스 빛 지도). name은 굽기 결과와 짝을 맞추는 키라 바꾸면 다시 구워야 한다.
- */
-export function markBake<T extends THREE.Object3D>(obj: T, kind: "flat" | "atlas", name: string): T {
-  obj.userData.bake = kind;
-  obj.userData.bakeName = name;
-  return obj;
 }
 
 /** 글자 텍스처를 붙인 평면 */

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { BOOTH, COLORS, STEAM } from "../config";
 import type { Booth, BoothPlacement, BoothProp, Zone } from "../data/types";
-import { MeshBuilder, deg, glowMaterial, markBake, texturedPlane, vertexColorMaterial } from "./geometry";
+import { MeshBuilder, deg, glowMaterial, texturedPlane, vertexColorMaterial } from "./geometry";
 import { posterTexture, shade, signTexture, softDotTexture, stripeTexture, tint, woodSignTexture } from "./textures";
 
 // 부스 로컬 좌표: 원점이 바닥 중앙, 정면이 +z (PRD 3.3, 4.2)
@@ -96,7 +96,7 @@ function createStandard(booth: Booth, zone: Zone): BoothObject {
   addPropModel(b, booth.prop, zone.color, d);
 
   const bodyMat = vertexColorMaterial();
-  const body = markBake(b.build(bodyMat), "atlas", `booth-${booth.id}`);
+  const body = b.build(bodyMat);
   group.add(body);
 
   const sign = texturedPlane(signTexture(booth.name, zone.color), w * 0.95, 0.52);
@@ -234,7 +234,7 @@ function createStall(booth: Booth, zone: Zone): BoothObject {
   b.use("fabric").box(w + 1, 0.02, 3.0, 0, 0.03, d / 2 + 1.6, 0xf2d7b0);
 
   const bodyMat = vertexColorMaterial();
-  const body = markBake(b.build(bodyMat), "atlas", `booth-${booth.id}`);
+  const body = b.build(bodyMat);
   group.add(body);
 
   // 줄무늬 천막
@@ -243,10 +243,10 @@ function createStall(booth: Booth, zone: Zone): BoothObject {
   const awning = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.6, d + 0.6), awningMat);
   awning.rotation.x = -Math.PI / 2 + 0.22;
   awning.position.set(0, h + 0.38, 0);
-  group.add(markBake(awning, "atlas", `booth-${booth.id}-awning`));
+  group.add(awning);
   const valance = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.6, 0.4), awningMat);
   valance.position.set(0, h - 0.08, d / 2 + 0.36);
-  group.add(markBake(valance, "atlas", `booth-${booth.id}-valance`));
+  group.add(valance);
 
   // 나무 간판
   const sign = texturedPlane(woodSignTexture(booth.name, isMeal ? "따뜻한 밥 한 끼, 같이 먹어요" : "기쁨을 함께 나눠요"), 3.8, 1.2);

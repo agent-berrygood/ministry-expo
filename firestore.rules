@@ -1,0 +1,31 @@
+rules_version = '2';
+
+// PRD 5.1: 누구나 읽고, admins/{uid} 문서가 있는 사람만 쓴다. 관리자 등록은 콘솔에서만 한다.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    match /site/{doc} {
+      allow read: if true;
+      allow write: if isAdmin() && doc == "content";
+    }
+
+    match /images/{id} {
+      allow read: if true;
+      allow delete: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(["data", "w", "h"])
+        && request.resource.data.data is string
+        && request.resource.data.data.matches("^data:image/(webp|jpeg);base64,.*")
+        && request.resource.data.data.size() < 1000000;
+    }
+
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}
