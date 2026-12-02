@@ -50,14 +50,8 @@ export async function applyRemote(data: ExpoData, remote: RemoteContent | null):
   for (const b of data.booths) {
     const over = remote.booths?.[b.id];
     if (!over) continue;
+    // 부장님 얼굴사진은 부스 패널에만 보인다. 3D 데스크 뒤에는 실루엣이 그대로 선다 (PRD 4.11)
     Object.assign(b, boothEditable(b, over));
-    if (b.leaderPhoto) {
-      jobs.push(
-        figureFrom(b.leaderPhoto, b.leaderName ?? "").then((f) => {
-          if (f) data.figures.staff[b.id] = f;
-        }),
-      );
-    }
   }
 
   for (const [spot, over] of Object.entries(remote.clergy ?? {})) {
