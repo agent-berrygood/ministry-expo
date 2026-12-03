@@ -5,7 +5,7 @@
 핵심 규칙 요약:
 - 봉사자 명단·직분·연락처 등 개인정보는 데이터와 코드에 넣지 않는다. 예외는 본인 동의를 받은 부스 담당자·목회자 사진과, 그 사진 파일명의 이름뿐이다 (PRD 1.4, 4.8).
 - 부서 이름과 문구는 `public/data/*.json`과 Firestore(관리자 페이지, PRD 4.11)에만 둔다. 코드에 하드코딩하지 않는다.
-- 관리자 uid·이메일은 저장소에 넣지 않는다. 쓰기 권한은 `firestore.rules`가 막는다.
+- 관리자 로그인은 공용 비밀번호 하나다(PRD 4.11). 비밀번호는 `.env.local`의 `ADMIN_PASSWORD`에만 두고 저장소·코드·로그에 넣거나 출력하지 않는다. 개인 계정·이메일도 넣지 않는다. 쓰기 권한은 `firestore.rules`가 공용 계정 uid로만 허락한다.
 - 부서 활동 사진·부장 사진은 관리자 페이지에서 올린다(PRD 4.11). 저장소 기본 사진은 `photos/`에 넣고, `public/photos/`와 `photos.json`은 생성물이라 손대지 않는다 (PRD 4.6).
 - 인물 사진은 `photos/{boothId}_{부서명}/staff.png`, `photos/_entrance/`, `photos/_clergy/{자리ID}_{이름 직분}.png`에 넣는다. `public/figures/`와 `figures.json`은 생성물이다 (PRD 4.8).
 - 사진 원본은 구글 드라이브 보관소(`.env.local`의 `PHOTO_ORIGINALS_DIR`)에 백업한 뒤에만 줄인다. 경로를 코드에 하드코딩하지 않고, 보관소의 파일은 지우거나 덮어쓰지 않는다.

@@ -9,3 +9,13 @@ export const FIREBASE_CONFIG = {
   messagingSenderId: "615651900362",
   appId: "1:615651900362:web:2ec4ac773d65820abb2d33",
 };
+
+/**
+ * 공용 관리자 계정 (PRD 4.11). 사람 계정이 아니라 교회 안에서 비밀번호를 나눠 쓰는 계정 하나다.
+ * 비밀번호는 저장소에 두지 않는다: .env.local의 ADMIN_PASSWORD → `npm run admin:setup`이 Firebase에만 올린다.
+ * uid는 firestore.rules의 쓰기 권한과 짝이다.
+ */
+export const ADMIN_ACCOUNT = {
+  uid: "expo-admin",
+  email: "admin@expo.deokso.org",
+};

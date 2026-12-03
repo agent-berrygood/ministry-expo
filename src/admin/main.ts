@@ -1,9 +1,9 @@
-// 관리자 페이지 (PRD 5장): 구글 로그인 → admins/{uid} 확인 → 부서·사역자·첫 화면 탭
+// 관리자 페이지 (PRD 4.11): 공용 비밀번호 → 부서·교역자 탭
 import "../styles/tokens.css";
 import "../styles/admin.css";
-import type { User } from "firebase/auth";
 import { loadExpoData } from "../data/load";
-import { fetchContent, firebaseReady, getApp, getDb, useEmulator } from "../firebase/client";
+import { fetchContent, firebaseReady, getApp, useEmulator } from "../firebase/client";
+import { ADMIN_ACCOUNT } from "../firebase/config";
 import { h } from "../ui/dom";
 import { Toast } from "../ui/toast";
 import { BoothTab } from "./boothTab";
@@ -25,15 +25,7 @@ function screen(...children: (Node | string | null)[]): void {
 function setupGuide(): void {
   screen(
     h("h1", {}, "Firebase 설정이 필요해요"),
-    h("p", {}, "관리자 페이지는 Firebase에 내용을 저장합니다. 아래 순서로 한 번만 설정해 주세요 (자세한 내용은 docs/PRD.md 7.3)."),
-    h(
-      "ol",
-      {},
-      h("li", {}, "Firebase 콘솔에서 프로젝트를 만들고 웹 앱을 등록합니다."),
-      h("li", {}, "받은 설정값을 src/firebase/config.ts에 붙여 넣고 push합니다."),
-      h("li", {}, "Authentication에서 Google 로그인을 켭니다."),
-      h("li", {}, "Firestore 데이터베이스를 만들고 규칙을 배포합니다 (npm run deploy:rules)."),
-    ),
+    h("p", {}, "src/firebase/config.ts에 Firebase 웹 앱 설정값을 넣어 주세요 (docs/PRD.md 4.11)."),
   );
 }
 
@@ -44,53 +36,49 @@ async function start(): Promise<void> {
   if (useEmulator) auth.connectAuthEmulator(a, `http://${location.hostname}:9099`, { disableWarnings: true });
   auth.onAuthStateChanged(a, (user) => {
     tabs = [];
-    if (!user) return loginScreen(() => auth.signInWithPopup(a, new auth.GoogleAuthProvider()));
-    void checkAdmin(user, () => auth.signOut(a));
+    if (!user) return passwordScreen((pw) => auth.signInWithEmailAndPassword(a, ADMIN_ACCOUNT.email, pw));
+    // 공용 관리자 계정이 아니면 (예전 로그인 흔적 등) 내보낸다
+    if (user.uid !== ADMIN_ACCOUNT.uid) return void auth.signOut(a);
+    void openDashboard(() => auth.signOut(a));
   });
 }
 
-function loginScreen(signIn: () => Promise<unknown>): void {
-  const btn = h("button", { class: "btn btn-primary", type: "button" }, "구글 계정으로 로그인");
+/** 교회 안에서 나눠 쓰는 관리자 비밀번호 하나만 묻는다 (PRD 4.11) */
+function passwordScreen(signIn: (pw: string) => Promise<unknown>): void {
+  const input = h("input", { type: "password", autocomplete: "current-password", "aria-label": "관리자 비밀번호", placeholder: "관리자 비밀번호", required: true });
+  const btn = h("button", { class: "btn btn-primary", type: "submit" }, "들어가기");
   const msg = h("p", { class: "hint", role: "status" });
-  btn.addEventListener("click", () => {
+  const form = h("form", { class: "pw-form" }, input, btn);
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!input.value) return;
     btn.disabled = true;
-    signIn()
+    msg.textContent = "";
+    signIn(input.value)
       .catch((err: unknown) => {
         const code = (err as { code?: string }).code ?? "";
-        msg.textContent = code.includes("popup-closed") ? "로그인 창이 닫혔어요." : `로그인하지 못했어요 (${code || (err as Error).message})`;
+        msg.textContent = code.includes("too-many-requests")
+          ? "여러 번 틀려서 잠시 막혔어요. 몇 분 뒤에 다시 해 주세요."
+          : code.includes("network")
+            ? "인터넷 연결을 확인해 주세요."
+            : "비밀번호가 맞지 않아요.";
+        input.select();
       })
       .finally(() => (btn.disabled = false));
   });
-  screen(h("h1", {}, "사역박람회 관리"), h("p", {}, "관리자로 등록된 구글 계정으로 로그인해 주세요."), btn, msg);
+  screen(h("h1", {}, "사역박람회 관리"), h("p", {}, "교회에서 안내받은 관리자 비밀번호를 넣어 주세요."), form, msg);
+  input.focus();
 }
 
-async function checkAdmin(user: User, signOut: () => Promise<void>): Promise<void> {
-  screen(h("p", {}, "권한을 확인하는 중…"));
-  const fs = await import("firebase/firestore/lite");
-  const db = await getDb();
-  const ok = await fs
-    .getDoc(fs.doc(db, "admins", user.uid))
-    .then((s) => s.exists())
-    .catch(() => false);
-  const out = h("button", { class: "btn", type: "button", onclick: () => void signOut() }, "로그아웃");
-  if (!ok) {
-    const uid = h("code", { class: "uid" }, user.uid);
-    screen(
-      h("h1", {}, "아직 관리자로 등록되지 않았어요"),
-      h("p", {}, `${user.email ?? ""} 계정으로 로그인했어요. 기존 관리자에게 아래 사용자 ID를 전달해 주세요.`),
-      h("p", {}, uid, " ", h("button", { class: "btn btn-s", type: "button", onclick: () => void navigator.clipboard?.writeText(user.uid).then(() => toast.say("복사했어요")) }, "복사")),
-      h("p", { class: "hint" }, "등록 방법: Firebase 콘솔 → Firestore → admins 컬렉션 → 문서 ID에 이 사용자 ID를 넣고 빈 문서로 저장."),
-      out,
-    );
-    return;
-  }
+async function openDashboard(signOut: () => Promise<void>): Promise<void> {
   screen(h("p", {}, "내용을 불러오는 중…"));
+  const out = h("button", { class: "btn btn-s", type: "button", onclick: () => void signOut() }, "나가기");
   const [seed, remote] = await Promise.all([loadExpoData(), fetchContent()]);
   const ctx: AdminCtx = { seed, remote: remote ?? {}, toast };
-  dashboard(ctx, user, out);
+  dashboard(ctx, out);
 }
 
-function dashboard(ctx: AdminCtx, user: User, logout: HTMLElement): void {
+function dashboard(ctx: AdminCtx, logout: HTMLElement): void {
   const defs: [string, () => AdminTab][] = [
     ["부서", () => new BoothTab(ctx)],
     ["교역자", () => new ClergyTab(ctx)],
@@ -119,7 +107,6 @@ function dashboard(ctx: AdminCtx, user: User, logout: HTMLElement): void {
       "header",
       { class: "admin-top" },
       h("h1", {}, "사역박람회 관리"),
-      h("span", { class: "who" }, user.email ?? ""),
       h("a", { class: "btn btn-s", href: "./", target: "_blank", rel: "noopener" }, "박람회장 보기"),
       logout,
     ),

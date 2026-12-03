@@ -1,11 +1,11 @@
 rules_version = '2';
 
-// PRD 5.1: 누구나 읽고, admins/{uid} 문서가 있는 사람만 쓴다. 관리자 등록은 콘솔에서만 한다.
+// PRD 4.11: 누구나 읽고, 공용 관리자 계정(src/firebase/config.ts의 ADMIN_ACCOUNT.uid)으로 로그인한 경우에만 쓴다.
+// 그 계정의 비밀번호는 .env.local → npm run admin:setup으로만 정한다.
 service cloud.firestore {
   match /databases/{database}/documents {
     function isAdmin() {
-      return request.auth != null
-        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+      return request.auth != null && request.auth.uid == "expo-admin";
     }
 
     match /site/{doc} {
@@ -23,9 +23,9 @@ service cloud.firestore {
         && request.resource.data.data.size() < 1000000;
     }
 
-    match /admins/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
-      allow write: if false;
+    // 그 밖의 문서는 모두 막는다
+    match /{path=**} {
+      allow read, write: if false;
     }
   }
 }
