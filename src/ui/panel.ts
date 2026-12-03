@@ -1,6 +1,6 @@
 import type { ExpoIndex } from "../data/load";
 import { setImage } from "../data/images";
-import { figureUrl } from "../data/remote";
+import { figureUrl, joinLinkFor } from "../data/remote";
 import type { Booth } from "../data/types";
 import { events } from "../events";
 import { navigate } from "../router";
@@ -52,6 +52,8 @@ export class BoothPanel {
     const facts: [string, string][] = [];
     if (b.schedule) facts.push(["모임", b.schedule]);
     const clergy = this.index.clergyOfBooth(b.id);
+    // 모든 부서가 하나의 지원서를 쓴다 (PRD 4.11). 통합 링크가 없을 때만 부서 자체 링크를 쓴다
+    const join = joinLinkFor(this.index.data.joinUrl, b.name) || b.joinUrl;
     const people: HTMLElement[] = [];
     if (b.leaderName || b.leaderPhoto) {
       const img = h("img", { alt: "" });
@@ -90,7 +92,7 @@ export class BoothPanel {
         h(
           "div",
           { class: "panel-actions" },
-          b.joinUrl ? h("a", { class: "btn btn-primary", href: b.joinUrl, target: "_blank", rel: "noopener" }, "함께하고 싶어요") : null,
+          join ? h("a", { class: "btn btn-primary", href: join, target: "_blank", rel: "noopener" }, "함께하고 싶어요") : null,
           b.video ? h("a", { class: "btn", href: b.video, target: "_blank", rel: "noopener" }, "영상 보기") : null,
         ),
       ),

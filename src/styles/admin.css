@@ -505,3 +505,24 @@ legend {
   background: var(--bg);
   font-size: var(--fs-m);
 }
+
+.help {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-s);
+}
+
+.help summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 36px;
+  display: list-item;
+}
+
+.help ol {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-5);
+}
+
+.join-preview {
+  font-weight: 700;
+}

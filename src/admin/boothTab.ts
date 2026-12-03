@@ -77,7 +77,7 @@ export class BoothTab implements AdminTab {
 
   private render(): void {
     const f = this.form;
-    // 부서마다 세 가지만 고친다 (PRD 4.11): 부장님 얼굴사진, 사역 설명, 사역 지원 링크
+    // 부서마다 부장님 얼굴사진과 사역 설명만 고친다. 지원 링크는 "지원 링크" 탭의 통합 링크 하나 (PRD 4.11)
     this.formEl.replaceChildren(
       h(
         "fieldset",
@@ -93,16 +93,7 @@ export class BoothTab implements AdminTab {
         h("legend", {}, "② 사역 설명"),
         field("사역 설명", textArea(f.description, this.set("description"), 8), "어떤 사역을 하는지 3~5문장으로 적어 주세요. 줄을 바꾸면 그대로 보여요."),
       ),
-      h(
-        "fieldset",
-        {},
-        h("legend", {}, "③ 사역 지원 링크"),
-        field(
-          "지원 링크",
-          textInput(f.joinUrl, this.set("joinUrl"), { type: "url", placeholder: "https://forms.gle/…" }),
-          "구글폼 등 지원서 주소를 넣으면 부스에 \"함께하고 싶어요\" 버튼이 생겨요.",
-        ),
-      ),
+      h("p", { class: "hint" }, "사역 지원 링크는 모든 부서가 함께 쓰는 지원서 하나예요. \"지원 링크\" 탭에서 넣어 주세요."),
     );
   }
 

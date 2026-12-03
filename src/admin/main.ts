@@ -8,6 +8,7 @@ import { h } from "../ui/dom";
 import { Toast } from "../ui/toast";
 import { BoothTab } from "./boothTab";
 import { ClergyTab } from "./clergyTab";
+import { JoinTab } from "./joinTab";
 import type { AdminCtx, AdminTab } from "./context";
 
 const root = document.getElementById("admin")!;
@@ -82,6 +83,7 @@ function dashboard(ctx: AdminCtx, logout: HTMLElement): void {
   const defs: [string, () => AdminTab][] = [
     ["부서", () => new BoothTab(ctx)],
     ["교역자", () => new ClergyTab(ctx)],
+    ["지원 링크", () => new JoinTab(ctx)],
   ];
   const panes = h("div", { class: "panes" });
   const tabBtns: HTMLButtonElement[] = [];

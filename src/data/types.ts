@@ -129,7 +129,14 @@ export interface ClergyOverride {
 }
 
 /** Firestore site/content 문서 (PRD 4.11) */
+/** 박람회 전체 설정 (관리자 페이지 "지원 링크" 탭) */
+export interface SiteSettings {
+  /** 모든 부서가 함께 쓰는 사역 지원서 주소. "부서명" 자리는 부서 이름으로 바뀐다 */
+  joinUrl: string;
+}
+
 export interface RemoteContent {
+  site?: Partial<SiteSettings>;
   booths?: Record<string, Partial<BoothEditable>>;
   clergy?: Record<string, Partial<ClergyOverride>>;
 }
@@ -146,4 +153,6 @@ export interface ExpoData {
   booths: Booth[];
   layout: Layout;
   figures: FigureManifest;
+  /** 통합 사역 지원 링크 (Firestore site.joinUrl). 없으면 버튼을 숨긴다 */
+  joinUrl?: string;
 }

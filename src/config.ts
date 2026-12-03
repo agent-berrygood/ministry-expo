@@ -106,6 +106,18 @@ export const FIGURE = {
   brightness: 1.05,
 };
 
+/** 부장님 얼굴사진 액자 (PRD 4.11): 일반 부스 뒷벽 오른쪽, 포스터 옆·담당자 실루엣 머리 위. 부스 로컬 좌표(m) */
+export const LEADER_FRAME = {
+  x: 1.2,
+  y: 2.22,
+  /** 사진이 보이는 칸 (세로 3:4) */
+  w: 0.6,
+  h: 0.8,
+  border: 0.06,
+  /** 위 이름표 높이 */
+  plate: 0.18,
+};
+
 export const DECOR = {
   trussY: 5.6,
   /** 통로 중심에서 트러스 레일까지 */

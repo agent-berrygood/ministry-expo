@@ -45,6 +45,7 @@ async function figureFrom(ref: string, caption: string): Promise<FigureImage | n
 /** data를 그 자리에서 고친다. 사진 비율이 필요해서 인물 사진은 미리 받아 둔다 */
 export async function applyRemote(data: ExpoData, remote: RemoteContent | null): Promise<void> {
   if (!remote) return;
+  if (typeof remote.site?.joinUrl === "string") data.joinUrl = remote.site.joinUrl;
   const jobs: Promise<void>[] = [];
 
   for (const b of data.booths) {
@@ -80,4 +81,19 @@ export async function applyRemote(data: ExpoData, remote: RemoteContent | null):
 /** 화면에 쓸 사진 주소 (저장소 경로 또는 data URL) */
 export function figureUrl(f: FigureImage): string {
   return f.src.startsWith("data:") ? f.src : `${import.meta.env.BASE_URL}${f.src}`;
+}
+
+/** 구글 폼 "미리 채워진 링크"에서 부서 질문에 넣어 둔 자리 표시 글자 */
+export const JOIN_PLACEHOLDER = "부서명";
+
+/**
+ * 통합 지원 링크를 이 부서용으로 바꾼다. 링크 안에 "부서명"이 있으면 부서 이름으로 바꿔
+ * 지원서의 부서 칸이 미리 채워지게 한다 (구글 폼 미리 채워진 링크). 없으면 그대로 쓴다.
+ */
+export function joinLinkFor(url: string | undefined, boothName: string): string {
+  if (!url) return "";
+  const encoded = encodeURIComponent(JOIN_PLACEHOLDER);
+  if (url.includes(encoded)) return url.split(encoded).join(encodeURIComponent(boothName));
+  if (url.includes(JOIN_PLACEHOLDER)) return url.split(JOIN_PLACEHOLDER).join(encodeURIComponent(boothName));
+  return url;
 }
